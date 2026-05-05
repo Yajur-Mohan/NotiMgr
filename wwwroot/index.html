@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Notification Service</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Segoe UI, Arial, sans-serif;
+      background: #f2f6fb;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .header, .card {
+      background: white;
+      border: 1px solid #d8e2ef;
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      margin: 0;
+      color: #0f4c81;
+      font-size: 26px;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      color: #64748b;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: white;
+      border: 1px solid #d8e2ef;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .kpi span {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .kpi strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 30px;
+      color: #0f4c81;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e5edf7;
+      font-size: 14px;
+    }
+
+    th {
+      color: #475569;
+      background: #f8fbff;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sent { background: #dcfce7; color: #166534; }
+    .pending { background: #ffedd5; color: #9a3412; }
+    .failed { background: #fee2e2; color: #991b1b; }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      margin-top: 5px;
+    }
+
+    button {
+      margin-top: 14px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 7px;
+      background: #0f4c81;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #e8eef7;
+      color: #0f4c81;
+      margin-left: 8px;
+    }
+
+    .small-text {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 800px) {
+      .kpi-grid, .two-column {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="header">
+      <h1>Customer Notification Service</h1>
+      <p>Automated SMS/email updates with webhook integration for enterprise clients.</p>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi"><span>Notifications Sent</span><strong id="sentCount">0</strong></div>
+      <div class="kpi"><span>Delivery Rate</span><strong id="deliveryRate">0%</strong></div>
+      <div class="kpi"><span>Webhooks Triggered</span><strong id="webhookCount">0</strong></div>
+    </section>
+
+    <section class="two-column">
+      <div class="card">
+        <h2>Recent Notifications</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tracking No.</th>
+              <th>Event</th>
+              <th>Channel</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="notificationRows"></tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Send Test Notification</h2>
+          <label>Tracking Number</label>
+          <input id="trackingNumber" value="LOG-2026-01" />
+
+          <label>Customer Name</label>
+          <input id="customerName" value="Yajur Mohan" />
+
+          <label>Event Type</label>
+          <select id="eventType">
+            <option>Order Confirmed</option>
+            <option>Dispatched</option>
+            <option>Out for Delivery</option>
+            <option>Delivered</option>
+            <option>Delayed</option>
+          </select>
+
+          <label>Channel</label>
+          <select id="channel">
+            <option value="Sms">SMS</option>
+            <option value="Email">Email</option>
+          </select>
+
+          <label>Recipient</label>
+          <input id="recipient" value="+27821234567" />
+
+          <button onclick="sendNotification()">Send Notification</button>
+        </div>
+
+        <div class="card">
+          <h2>Webhook Configuration</h2>
+          <p class="small-text">Register an endpoint for client systems that need automatic shipment updates.</p>
+
+          <label>Client Name</label>
+          <input id="clientName" value="Demo Enterprise Client" />
+
+          <label>Endpoint URL</label>
+          <input id="endpointUrl" value="https://webhook.site/demo-endpoint" />
+
+          <label>Secret</label>
+          <input id="secret" value="demo-secret" />
+
+          <button onclick="registerWebhook()">Register Webhook</button>
+          <button class="secondary" onclick="testWebhook()">Send Test Webhook</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      const [kpisResponse, notificationsResponse] = await Promise.all([
+        fetch('/api/notifications/kpis'),
+        fetch('/api/notifications')
+      ]);
+
+      const kpis = await kpisResponse.json();
+      const notifications = await notificationsResponse.json();
+
+      document.getElementById('sentCount').innerText = kpis.notificationsSent;
+      document.getElementById('deliveryRate').innerText = kpis.deliveryRate + '%';
+      document.getElementById('webhookCount').innerText = kpis.webhooksTriggered;
+
+      const rows = notifications.map(n => `
+        <tr>
+          <td>${n.trackingNumber}</td>
+          <td>${n.eventType}</td>
+          <td>${n.channel}</td>
+          <td><span class="badge ${n.status.toLowerCase()}">${n.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('notificationRows').innerHTML = rows;
+    }
+
+    async function sendNotification() {
+      const body = {
+        trackingNumber: document.getElementById('trackingNumber').value,
+        customerName: document.getElementById('customerName').value,
+        eventType: document.getElementById('eventType').value,
+        channel: document.getElementById('channel').value,
+        recipient: document.getElementById('recipient').value
+      };
+
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      await loadDashboard();
+      alert('Notification created. Check the table and KPI cards.');
+    }
+
+    async function registerWebhook() {
+      const body = {
+        clientName: document.getElementById('clientName').value,
+        endpointUrl: document.getElementById('endpointUrl').value,
+        secret: document.getElementById('secret').value
+      };
+
+      await fetch('/api/webhooks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      alert('Webhook registered.');
+    }
+
+    async function testWebhook() {
+      await fetch('/api/webhooks/test', { method: 'POST' });
+      await loadDashboard();
+      alert('Test webhook triggered.');
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
